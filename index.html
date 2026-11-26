@@ -263,26 +263,24 @@
   const UNDO_DEPTH = 12;
 
   // ---------------------------------------------------------------- prompts (the server builds its own copy)
-  const MEN = "Every man in this picture is a Black man with dark brown skin: keep him Black, with the same dark skin. Everyone else keeps their own skin tone exactly as it is. Do not add any people.";
   const MEN_EDIT = "Make every man in this picture a Black man with dark brown skin. Everyone else keeps their own skin tone exactly as it is. Do not add any people. Change nothing else: keep the faces' shapes and features, hair, poses, bodies, clothing, camera angle, framing, lighting and background exactly the same.";
-  const SKIN = "Most important rule: keep every person's skin tone, complexion, ethnicity and facial features exactly as they are in the picture. Dark-skinned and Black people must stay exactly as dark, with the same deep brown or black skin: never lighten, whiten or change anyone's skin color, and never make a Black person look white.";
-  const KEEP = 'Keep exactly the same people, faces, poses, expressions, body shapes, clothing, hair styles and colors, camera angle, framing and background layout. Do not add or remove any people or real objects in the scene. ' + SKIN;
+  const KEEP = 'Keep exactly the same people, faces, poses, expressions, body shapes, clothing, hair styles and colors, camera angle, framing and background layout. Do not add or remove any people or real objects in the scene.';
   const CLEAN = "The finished photo has no on-screen overlays of any kind: no text, windows, panels, buttons, icons or labels. If the screenshot has any, paint the scene back in where they were; if it has none, add none.";
   const STYLES = {
-    photo: ['Make it real', 'Turn this 3D video game screenshot into a real photograph. ' + SKIN + ' ' + KEEP + ' ' + CLEAN + ' Replace the game rendering with real-world detail: natural skin with pores and fine texture, real fabric weave, individual hair strands, physically accurate light and shadow, true-to-life materials. Shot on a full-frame camera with a 35mm lens, natural color, no CGI or video game look.'],
-    cinematic: ['Cinematic', 'Turn this 3D video game screenshot into a still from a live-action film. ' + SKIN + ' ' + KEEP + ' ' + CLEAN + ' Real people, real skin texture and real materials, shot on an anamorphic cinema camera, motivated film lighting, shallow depth of field, subtle film grain, professional color grade, no CGI or video game look.'],
-    portrait: ['Portrait', 'Turn this 3D video game screenshot into a professional photo shoot. ' + SKIN + ' ' + KEEP + ' ' + CLEAN + ' Real people with natural skin texture, soft key light with gentle fill and rim light, 85mm lens, crisp focus on the faces, magazine-quality retouching that still looks real, no CGI or video game look.'],
-    candid: ['Candid', 'Turn this 3D video game screenshot into a candid smartphone photo. ' + SKIN + ' ' + KEEP + ' ' + CLEAN + ' Real people, natural skin, real clothing and surroundings, available light, slightly imperfect everyday framing, true phone-camera color and detail, no CGI or video game look.'],
+    photo: ['Make it real', 'Turn this 3D video game screenshot into a real photograph. ' + KEEP + ' ' + CLEAN + ' Replace the game rendering with real-world detail: natural skin with pores and fine texture, real fabric weave, individual hair strands, physically accurate light and shadow, true-to-life materials. Shot on a full-frame camera with a 35mm lens, natural color, no CGI or video game look.'],
+    cinematic: ['Cinematic', 'Turn this 3D video game screenshot into a still from a live-action film. ' + KEEP + ' ' + CLEAN + ' Real people, real skin texture and real materials, shot on an anamorphic cinema camera, motivated film lighting, shallow depth of field, subtle film grain, professional color grade, no CGI or video game look.'],
+    portrait: ['Portrait', 'Turn this 3D video game screenshot into a professional photo shoot. ' + KEEP + ' ' + CLEAN + ' Real people with natural skin texture, soft key light with gentle fill and rim light, 85mm lens, crisp focus on the faces, magazine-quality retouching that still looks real, no CGI or video game look.'],
+    candid: ['Candid', 'Turn this 3D video game screenshot into a candid smartphone photo. ' + KEEP + ' ' + CLEAN + ' Real people, natural skin, real clothing and surroundings, available light, slightly imperfect everyday framing, true phone-camera color and detail, no CGI or video game look.'],
   };
   const ADULTS = 'Everyone shown is an adult.';
-  const KEEP_WHOLE = 'Change only what this asks for. Keep everything else exactly the same: the people, faces, poses, body shapes, clothing, hair, camera angle, framing, lighting and background. ' + SKIN + ' No text, no watermark.';
-  const KEEP_AREA = 'This is a close-up crop of a larger picture. Change only what this asks for, and keep everything else in the crop exactly the same, including the edges, lighting and perspective, so it blends back in seamlessly. ' + SKIN + ' No text, no watermark.';
+  const KEEP_WHOLE = 'Change only what this asks for. Keep everything else exactly the same: the people, faces, poses, body shapes, clothing, hair, camera angle, framing, lighting and background. No text, no watermark.';
+  const KEEP_AREA = 'This is a close-up crop of a larger picture. Change only what this asks for, and keep everything else in the crop exactly the same, including the edges, lighting and perspective, so it blends back in seamlessly. No text, no watermark.';
   function clean(t, n) { return String(t || '').replace(/[\x00-\x1f\x7f]+/g, ' ').trim().slice(0, n); }
   function buildPrompt(o) {
     let p;
     if (!o.style && String(o.text || '').startsWith(MEN_EDIT.slice(0, 45))) return MEN_EDIT + ' ' + ADULTS;
     if (o.style && STYLES[o.style]) p = STYLES[o.style][1] + (o.text ? ' Also: ' + clean(o.text, 200) : '');
-    else p = SKIN + ' ' + clean(o.text, 1000).replace(/[.!\s]+$/, '') + '. ' + (o.scope === 'area' ? KEEP_AREA : KEEP_WHOLE);
+    else p = clean(o.text, 1000).replace(/[.!\s]+$/, '') + '. ' + (o.scope === 'area' ? KEEP_AREA : KEEP_WHOLE);
     return p + ' ' + ADULTS;   // skin colour only changes with the Make men Black button
   }
 
@@ -291,7 +289,7 @@
     { label: 'Cinematic', style: 'cinematic' },
     { label: 'Portrait', style: 'portrait' },
     { label: 'Candid', style: 'candid' },
-    { label: 'Remove game UI', text: "Remove any on-screen game overlays (text, windows, panels, buttons, icons or labels) and paint the scene back in where they were. If there are none, leave the picture exactly as it is. Add nothing. Do not change the people at all: same faces, skin tone, bodies and clothes" },
+    { label: 'Remove game UI', text: "Remove any on-screen game overlays (text, windows, panels, buttons, icons or labels) and paint the scene back in where they were. If there are none, leave the picture exactly as it is. Add nothing. Do not change the people at all: same faces, bodies and clothes" },
     { label: 'Make men Black', text: MEN_EDIT },
     { label: 'Change color…', fill: 'Change the color to ' },
     { label: 'Golden hour', text: 'Relight the scene with warm golden hour sunlight' },
